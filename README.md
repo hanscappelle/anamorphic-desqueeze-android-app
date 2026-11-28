@@ -4,7 +4,7 @@ Simple open source Android app to change the aspect ratio of images and videos.
 
 Google Play Store: https://play.google.com/store/apps/details?id=be.hcpl.android.photofilters
 
-Download: [Debug APK v2.0](releases/app-debug-2.0.apk) (debug-signed, separate from the Play Store app).
+Download: [Debug APK](releases/app-debug.apk) (debug-signed, separate from the Play Store app).
 
 Project: https://github.com/hanscappelle/anamorphic-desqueeze-android-app.git
 
@@ -63,6 +63,7 @@ Other Notable Ratios
 
 - more ratio for letter box
 - crop for socials (square, vertical)
+- update build code obfuscation (google requirement)
 
 ### 2.0
 
