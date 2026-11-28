@@ -32,7 +32,7 @@ Alternatively, black-bars mode keeps the original canvas and picture proportions
 
 ## Social crop
 
-Crop an image or video around its center to 9:16 for Stories and Reels, 4:5 for portrait feeds, or 1:1 for square posts. The content outside the crop is removed; the picture is not stretched. Video exports retain their audio.
+Crop an image or video around its center to 9:16 for Stories and Reels, 4:5 or 2:3 portrait, 1:1 square, or 4:3, 3:2, or 16:9 landscape. The content outside the crop is removed; the picture is not stretched. Video exports retain their audio.
 
 ## Common Widescreen & Theatrical Ratios
 
@@ -52,12 +52,16 @@ Other Notable Ratios
 - Choose an image or video using the system photo picker
 - Desqueeze to preferred aspect ratio of width*ratio x height
 - Add black bars to images or videos for a cinematic visible picture ratio
-- Crop images and videos to centered 9:16, 4:5, or 1:1 social formats
+- Crop images and videos to centered portrait, square, or landscape formats
 - Fixed JPEG full original size 85% compression
 - Export desqueezed videos as MP4 with audio preserved, progress, and cancellation
 - Opens result in Gallery
 
 ## Version History
+
+### 2.2
+
+- more crop ratio options
 
 ### 2.1
 

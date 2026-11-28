@@ -22,7 +22,7 @@ Choose a preset or custom visible picture ratio to create a widescreen look. The
 
 CROP FOR SOCIAL MEDIA
 
-Prepare a centered crop in 9:16 for Stories and Reels, 4:5 for portrait feeds, or 1:1 for square posts. Cropping removes content outside the selected frame without stretching the image.
+Choose a centered crop for 9:16 Stories and Reels, 4:5 or 2:3 portrait photos, 1:1 square images, or 4:3, 3:2, and 16:9 landscape formats. Cropping removes content outside the selected frame without stretching the image.
 
 WORK WITH PHOTOS AND VIDEOS
 

@@ -6,7 +6,11 @@ import androidx.media3.effect.Presentation
 enum class SocialCropPreset(val width: Int, val height: Int, val labelRes: Int) {
     PORTRAIT_9_16(9, 16, R.string.crop_9_16),
     PORTRAIT_4_5(4, 5, R.string.crop_4_5),
+    PORTRAIT_2_3(2, 3, R.string.crop_2_3),
     SQUARE_1_1(1, 1, R.string.crop_1_1),
+    LANDSCAPE_4_3(4, 3, R.string.crop_4_3),
+    LANDSCAPE_3_2(3, 2, R.string.crop_3_2),
+    LANDSCAPE_16_9(16, 9, R.string.crop_16_9),
 }
 
 internal data class CropBounds(val left: Int, val top: Int, val width: Int, val height: Int)
