@@ -120,6 +120,8 @@ class MainActivity : ComponentActivity() {
                         mediaConfig = mediaConfig.copy(letterboxRatio = it.toFloatOrNull() ?: 0f)
                     },
                     selectCropPreset = { mediaConfig = mediaConfig.copy(cropPreset = it) },
+                    selectPaddingRatio = { mediaConfig = mediaConfig.copy(paddingRatio = it) },
+                    selectPaddingColor = { mediaConfig = mediaConfig.copy(paddingColor = it) },
                     onResize = ::handleResizeMedia,
                     onCancelExport = ::cancelVideoExport,
                 )
@@ -148,9 +150,10 @@ class MainActivity : ComponentActivity() {
 
     private fun handleResizeMedia() {
         val ratio = when (mediaConfig.mode) {
-            ConversionMode.LETTERBOX -> mediaConfig.letterboxRatio
-            ConversionMode.DESQUEEZE -> mediaConfig.aspectRatio
-            ConversionMode.SOCIAL_CROP -> mediaConfig.cropPreset.width.toFloat() / mediaConfig.cropPreset.height
+            ConversionMode.LETTERBOX -> mediaConfig.letterboxRatio.toDouble()
+            ConversionMode.DESQUEEZE -> mediaConfig.aspectRatio.toDouble()
+            ConversionMode.SOCIAL_CROP -> mediaConfig.cropPreset.width.toDouble() / mediaConfig.cropPreset.height
+            ConversionMode.EXTEND_CANVAS -> mediaConfig.paddingRatio
         }
         if (!ratio.isFinite() || ratio <= 0f) {
             Toast.makeText(this, R.string.error_invalid_ratio, Toast.LENGTH_LONG).show()
@@ -196,6 +199,7 @@ class MainActivity : ComponentActivity() {
                     result
                 }
                 ConversionMode.SOCIAL_CROP -> cropImage(oriented, mediaConfig.cropPreset)
+                ConversionMode.EXTEND_CANVAS -> padImage(oriented, mediaConfig.paddingRatio, mediaConfig.paddingColor)
                 ConversionMode.DESQUEEZE -> throw IllegalStateException("Unexpected image conversion mode.")
             }
             val fileName = "${PREFIX}_${System.currentTimeMillis()}.${EXT_JPEG}"
@@ -204,6 +208,10 @@ class MainActivity : ComponentActivity() {
             handleOpenGallery(savedUri)
         } catch (_: InvalidLetterboxRatioException) {
             Toast.makeText(this, R.string.error_letterbox_ratio, Toast.LENGTH_LONG).show()
+        } catch (_: IllegalArgumentException) {
+            Toast.makeText(this, R.string.error_padding_dimensions, Toast.LENGTH_LONG).show()
+        } catch (_: OutOfMemoryError) {
+            Toast.makeText(this, R.string.error_padding_dimensions, Toast.LENGTH_LONG).show()
         } catch (exception: IOException) {
             Toast.makeText(this, "${getString(R.string.image_export_failed)} ${exception.localizedMessage.orEmpty()}", Toast.LENGTH_LONG).show()
         } catch (exception: SecurityException) {
@@ -271,6 +279,7 @@ class MainActivity : ComponentActivity() {
                     OverlayEffect(listOf(LetterboxOverlay(mediaConfig.letterboxRatio)))
                 }
                 ConversionMode.SOCIAL_CROP -> socialCropEffect(mediaConfig.cropPreset)
+                ConversionMode.EXTEND_CANVAS -> throw IllegalStateException("Canvas extension is only available for images.")
                 ConversionMode.DESQUEEZE -> ScaleAndRotateTransformation.Builder()
                     .setScale(mediaConfig.aspectRatio, 1f)
                     .build()
@@ -453,6 +462,7 @@ class MainActivity : ComponentActivity() {
         mediaConfig = mediaConfig.copy(
             imageUrl = if (isVideo) null else uri,
             videoUrl = if (isVideo) uri else null,
+            mode = if (isVideo && mediaConfig.mode == ConversionMode.EXTEND_CANVAS) ConversionMode.DESQUEEZE else mediaConfig.mode,
         )
     }
 
@@ -463,12 +473,15 @@ class MainActivity : ComponentActivity() {
         outState.putString("conversion_mode", mediaConfig.mode.name)
         outState.putFloat("letterbox_ratio", mediaConfig.letterboxRatio)
         outState.putString("crop_preset", mediaConfig.cropPreset.name)
+        outState.putDouble("padding_ratio", mediaConfig.paddingRatio)
+        outState.putString("padding_color", mediaConfig.paddingColor.name)
     }
 
     private fun restoreSelectedMedia(savedState: Bundle) {
         val mode = when (savedState.getString("conversion_mode")) {
             ConversionMode.LETTERBOX.name -> ConversionMode.LETTERBOX
             ConversionMode.SOCIAL_CROP.name -> ConversionMode.SOCIAL_CROP
+            ConversionMode.EXTEND_CANVAS.name -> ConversionMode.EXTEND_CANVAS
             else -> ConversionMode.DESQUEEZE
         }
         val cropPreset = SocialCropPreset.entries.find { it.name == savedState.getString("crop_preset") }
@@ -477,6 +490,8 @@ class MainActivity : ComponentActivity() {
             mode = mode,
             letterboxRatio = savedState.getFloat("letterbox_ratio", 2.39f),
             cropPreset = cropPreset,
+            paddingRatio = savedState.getDouble("padding_ratio", 1.0),
+            paddingColor = PaddingColor.entries.find { it.name == savedState.getString("padding_color") } ?: PaddingColor.BLACK,
         )
         savedState.getString("selected_image_uri")?.let { selectMedia(Uri.parse(it), isVideo = false) }
         savedState.getString("selected_video_uri")?.let { selectMedia(Uri.parse(it), isVideo = true) }

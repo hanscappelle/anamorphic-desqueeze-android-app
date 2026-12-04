@@ -47,10 +47,12 @@ data class MediaConfig(
     val mode: ConversionMode = ConversionMode.DESQUEEZE,
     val letterboxRatio: Float = 2.39f,
     internal val cropPreset: SocialCropPreset = SocialCropPreset.PORTRAIT_9_16,
+    val paddingRatio: Double = 1.0,
+    val paddingColor: PaddingColor = PaddingColor.BLACK,
     val exportProgress: Int? = null,
 )
 
-enum class ConversionMode { DESQUEEZE, LETTERBOX, SOCIAL_CROP }
+enum class ConversionMode { DESQUEEZE, LETTERBOX, SOCIAL_CROP, EXTEND_CANVAS }
 
 @Composable
 fun DesqueezeAppContent(
@@ -63,6 +65,8 @@ fun DesqueezeAppContent(
     selectMode: (ConversionMode) -> Unit = {},
     selectLetterboxRatio: (String) -> Unit = {},
     selectCropPreset: (SocialCropPreset) -> Unit = {},
+    selectPaddingRatio: (Double) -> Unit = {},
+    selectPaddingColor: (PaddingColor) -> Unit = {},
 ) {
     val hasMedia = content.imageUrl != null || content.videoUrl != null
     val exporting = content.exportProgress != null
@@ -121,6 +125,8 @@ fun DesqueezeAppContent(
                     selectMode = selectMode,
                     selectLetterboxRatio = selectLetterboxRatio,
                     selectCropPreset = selectCropPreset,
+                    selectPaddingRatio = selectPaddingRatio,
+                    selectPaddingColor = selectPaddingColor,
                     onResize = onResize,
                     onCancelExport = onCancelExport,
                 )
@@ -164,6 +170,8 @@ private fun RatioCard(
     selectMode: (ConversionMode) -> Unit,
     selectLetterboxRatio: (String) -> Unit,
     selectCropPreset: (SocialCropPreset) -> Unit,
+    selectPaddingRatio: (Double) -> Unit,
+    selectPaddingColor: (PaddingColor) -> Unit,
     onResize: () -> Unit,
     onCancelExport: () -> Unit,
 ) {
@@ -184,6 +192,11 @@ private fun RatioCard(
     var customLetterboxSelected by rememberSaveable { mutableStateOf(letterboxIsCustom) }
     var customLetterbox by rememberSaveable {
         mutableStateOf(if (letterboxIsCustom) content.letterboxRatio.toString() else "2.0")
+    }
+    val paddingIsCustom = SocialCropPreset.entries.none { it.width.toDouble() / it.height == content.paddingRatio }
+    var customPaddingSelected by rememberSaveable { mutableStateOf(paddingIsCustom) }
+    var customPadding by rememberSaveable {
+        mutableStateOf(if (paddingIsCustom) content.paddingRatio.toString() else "1.0")
     }
 
     LaunchedEffect(content.letterboxRatio) {
@@ -218,11 +231,20 @@ private fun RatioCard(
                     enabled = !exporting,
                     onSelect = { selectMode(ConversionMode.SOCIAL_CROP) },
                 )
+                if (content.imageUrl != null) {
+                    RatioOption(
+                        label = stringResource(R.string.mode_extend_canvas),
+                        selected = content.mode == ConversionMode.EXTEND_CANVAS,
+                        enabled = !exporting,
+                        onSelect = { selectMode(ConversionMode.EXTEND_CANVAS) },
+                    )
+                }
             }
             Text(
                 stringResource(when (content.mode) {
                     ConversionMode.LETTERBOX -> R.string.letterbox_heading
                     ConversionMode.SOCIAL_CROP -> R.string.crop_heading
+                    ConversionMode.EXTEND_CANVAS -> R.string.padding_heading
                     ConversionMode.DESQUEEZE -> R.string.ratio_heading
                 }),
                 style = MaterialTheme.typography.titleMedium,
@@ -231,6 +253,7 @@ private fun RatioCard(
                 stringResource(when (content.mode) {
                     ConversionMode.LETTERBOX -> R.string.letterbox_description
                     ConversionMode.SOCIAL_CROP -> R.string.crop_description
+                    ConversionMode.EXTEND_CANVAS -> R.string.padding_description
                     ConversionMode.DESQUEEZE -> R.string.ratio_description
                 }),
                 style = MaterialTheme.typography.bodyMedium,
@@ -266,6 +289,51 @@ private fun RatioCard(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                     )
+                }
+            } else if (content.mode == ConversionMode.EXTEND_CANVAS) {
+                Column(modifier = Modifier.selectableGroup()) {
+                    SocialCropPreset.entries.forEach { preset ->
+                        val ratio = preset.width.toDouble() / preset.height
+                        RatioOption(stringResource(preset.labelRes), !customPaddingSelected && content.paddingRatio == ratio, !exporting) {
+                            customPaddingSelected = false
+                            selectPaddingRatio(ratio)
+                        }
+                    }
+                    RatioOption(stringResource(R.string.ratio_custom), customPaddingSelected, !exporting) {
+                        customPaddingSelected = true
+                        selectPaddingRatio(customPadding.toDoubleOrNull() ?: 0.0)
+                    }
+                }
+                if (customPaddingSelected) {
+                    OutlinedTextField(
+                        value = customPadding,
+                        onValueChange = {
+                            customPadding = it
+                            selectPaddingRatio(it.toDoubleOrNull() ?: 0.0)
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = !exporting,
+                        label = { Text(stringResource(R.string.custom_letterbox_ratio_label)) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        singleLine = true,
+                    )
+                }
+                Text(stringResource(R.string.padding_color_heading), style = MaterialTheme.typography.titleMedium)
+                Row(modifier = Modifier.selectableGroup()) {
+                    PaddingColor.entries.forEach { color ->
+                        Row(
+                            modifier = Modifier.selectable(
+                                selected = content.paddingColor == color,
+                                enabled = !exporting,
+                                role = Role.RadioButton,
+                                onClick = { selectPaddingColor(color) },
+                            ),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = content.paddingColor == color, onClick = null, enabled = !exporting)
+                            Text(stringResource(if (color == PaddingColor.BLACK) R.string.padding_black else R.string.padding_white))
+                        }
+                    }
                 }
             } else if (content.mode == ConversionMode.SOCIAL_CROP) {
                 Column(modifier = Modifier.selectableGroup()) {
@@ -341,6 +409,7 @@ private fun RatioCard(
                     exporting -> R.string.action_cancel_export
                     content.mode == ConversionMode.LETTERBOX -> R.string.action_letterbox
                     content.mode == ConversionMode.SOCIAL_CROP -> R.string.action_crop
+                    content.mode == ConversionMode.EXTEND_CANVAS -> R.string.action_extend_canvas
                     else -> R.string.action_desqueeze
                 }))
             }

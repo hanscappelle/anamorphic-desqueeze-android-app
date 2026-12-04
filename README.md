@@ -17,7 +17,7 @@ Project: https://github.com/hanscappelle/anamorphic-desqueeze-android-app.git
 ## How to Use
 
 - Tap **Choose image or video** and select media, or share an image or video from your gallery to this app.
-- Choose desqueeze, black bars, or social crop, select the desired ratio, and start the export.
+- Choose desqueeze, black bars, social crop, or image canvas extension, select the desired ratio, and start the export.
 - Find the result in your preferred gallery app.
 
 ## Desqueeze
@@ -33,6 +33,10 @@ Alternatively, black-bars mode keeps the original canvas and picture proportions
 ## Social crop
 
 Crop an image or video around its center to 9:16 for Stories and Reels, 4:5 or 2:3 portrait, 1:1 square, or 4:3, 3:2, or 16:9 landscape. The content outside the crop is removed; the picture is not stretched. Video exports retain their audio.
+
+## Extend image canvas
+
+Extend an image to a preset or custom width-to-height ratio without cropping or stretching it. Choose black or white bars; they are added to the sides or top and bottom as needed. This mode is available for images only.
 
 ## Common Widescreen & Theatrical Ratios
 
@@ -53,15 +57,21 @@ Other Notable Ratios
 - Desqueeze to preferred aspect ratio of width*ratio x height
 - Add black bars to images or videos for a cinematic visible picture ratio
 - Crop images and videos to centered portrait, square, or landscape formats
+- Extend images with black or white bars to a selected aspect ratio
 - Fixed JPEG full original size 85% compression
 - Export desqueezed videos as MP4 with audio preserved, progress, and cancellation
 - Opens result in Gallery
 
 ## Version History
 
+### 2.3
+
+- merge video feature
+
 ### 2.2
 
 - more crop ratio options
+- extend images/video to achieve a given aspect ratio
 
 ### 2.1
 

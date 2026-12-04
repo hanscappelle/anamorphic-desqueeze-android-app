@@ -1,10 +1,10 @@
 <resources>
     <string name="app_name">AnamorphicDesqueeze</string>
     <string name="toolbar_title">Anamorphic Desqueeze</string>
-    <string name="info_about_app">Change the aspect ratio of images and videos, add black bars, or crop for social media.</string>
+    <string name="info_about_app">Change the aspect ratio of images and videos, add bars, extend images, or crop for social media.</string>
     <string name="info_how_to_use">
         1. Choose an image or video here, or share one from your gallery to this app.
-        \n\n2. Choose desqueeze, black bars, or social crop, select a ratio, and start the export.
+        \n\n2. Choose a conversion, select a ratio, and start the export.
         \n\n3. Find the result in your gallery app.</string>
     <string name="contentDescription_sample_image">sample image</string>
     <string name="title_how_to_use">How to use</string>
@@ -18,6 +18,14 @@
     <string name="mode_desqueeze">Desqueeze</string>
     <string name="mode_letterbox">Black bars</string>
     <string name="mode_social_crop">Social crop</string>
+    <string name="mode_extend_canvas">Extend canvas</string>
+    <string name="padding_heading">Output aspect ratio</string>
+    <string name="padding_description">Extend the canvas without cropping or stretching the image.</string>
+    <string name="padding_color_heading">Bar color</string>
+    <string name="padding_black">Black</string>
+    <string name="padding_white">White</string>
+    <string name="action_extend_canvas">Extend image</string>
+    <string name="error_padding_dimensions">Could not create an image at this size. Choose a different ratio or a smaller image.</string>
     <string name="crop_heading">Crop format</string>
     <string name="crop_description">Crop around the center without stretching. Content outside the selected format will be lost.</string>
     <string name="crop_9_16">9:16 Stories and Reels</string>
